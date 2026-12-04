@@ -1,4 +1,4 @@
-const CACHE_NAME = 'toan-mastery-pwa-v13';
+const CACHE_NAME = 'toan-mastery-pwa-v14';
 const APP_SHELL = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
