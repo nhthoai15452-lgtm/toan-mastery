@@ -590,7 +590,7 @@
 
       // Server-side OCR via Vercel Serverless Function /api/ocr (NO API key needed from teachers!)
       async function ocrSinglePageViaServer(canvas, pageLabel) {
-        const base64 = canvas.toDataURL('image/jpeg', 0.85).split(',')[1];
+        const base64 = canvas.toDataURL('image/jpeg', 0.78).split(',')[1];
         const resp = await fetch('/api/ocr', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -631,19 +631,37 @@
             } else if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') {
               const buf = await file.arrayBuffer();
               const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
-              for (let p = 1; p <= pdf.numPages; p++) {
-                state.ocrStatusText = `Đang quét trang ${p}/${pdf.numPages} • Đã tách ${collected.length} câu, ${figCount} hình vẽ...`;
-                render();
+              const totalPages = pdf.numPages;
+
+              // Pre-render all pages cleanly at fast crisp resolution (scale 1.55)
+              state.ocrStatusText = `Đang chuẩn bị ${totalPages} trang PDF để quét song song...`;
+              render();
+              const pageEntries = [];
+              for (let p = 1; p <= totalPages; p++) {
                 const page = await pdf.getPage(p);
-                const vp = page.getViewport({ scale: 2.0 });
+                const vp = page.getViewport({ scale: 1.55 });
                 const canvas = document.createElement('canvas');
                 canvas.width = Math.floor(vp.width); canvas.height = Math.floor(vp.height);
                 const ctx = canvas.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
                 await page.render({ canvasContext: ctx, viewport: vp }).promise;
                 const pageIdx = state.ocrPageCanvases.length;
                 state.ocrPageCanvases.push({ label: `Trang ${p}`, canvas });
-                const qs = await ocrSinglePageViaServer(canvas, `Trang ${p}`);
-                qs.forEach(q => { q.sourcePageIndex = pageIdx; if (q.imageData) figCount++; collected.push(q); });
+                pageEntries.push({ p, pageIdx, canvas });
+              }
+
+              // Scan 3 pages in parallel per batch (3x faster while preserving exact page order!)
+              const BATCH_SIZE = 3;
+              for (let start = 0; start < pageEntries.length; start += BATCH_SIZE) {
+                const batch = pageEntries.slice(start, start + BATCH_SIZE);
+                const endNum = batch[batch.length - 1].p;
+                state.ocrStatusText = `Đang quét song song trang ${batch[0].p}–${endNum}/${totalPages} • Đã tách ${collected.length} câu...`;
+                render();
+                const batchResults = await Promise.all(
+                  batch.map(item => ocrSinglePageViaServer(item.canvas, `Trang ${item.p}`).then(qs => ({ item, qs })))
+                );
+                batchResults.forEach(({ item, qs }) => {
+                  qs.forEach(q => { q.sourcePageIndex = item.pageIdx; if (q.imageData) figCount++; collected.push(q); });
+                });
               }
             } else if (/^image\//i.test(file.type) || /\.(png|jpg|jpeg|webp)$/i.test(file.name)) {
               state.ocrStatusText = `Đang quét ảnh "${file.name}"...`;
