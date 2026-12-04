@@ -12,8 +12,8 @@
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <title>Toán Mastery — Phân Lớp, OCR Đề THPTQG &amp; Lấy Gốc</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
@@ -111,6 +111,34 @@
         <button type="button" data-close-modal="studentDetailModal" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-100">
           Đóng
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Figure Crop Editor Modal -->
+  <div id="cropModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Chỉnh khung cắt hình vẽ từ trang đề</h3>
+          <p class="text-[11px] text-slate-500">Kéo chuột (hoặc vuốt tay) trực tiếp trên trang đề để khoanh đúng hình vẽ cần cắt.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="cropPageSelect" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-indigo-700"></select>
+          <button type="button" data-close-modal="cropModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700">✕</button>
+        </div>
+      </div>
+      <div class="p-4 overflow-auto flex-1 bg-slate-100 flex flex-col items-center gap-3">
+        <div class="relative inline-block border border-slate-300 bg-white shadow-sm select-none touch-none">
+          <canvas id="cropCanvas" class="block max-w-full h-auto cursor-crosshair"></canvas>
+        </div>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span id="cropHintText" class="text-slate-600 font-medium">Kéo chọn vùng hình vẽ rồi bấm Áp dụng.</span>
+        <div class="flex items-center gap-2">
+          <button type="button" data-close-modal="cropModal" class="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-100">Hủy</button>
+          <button type="button" id="applyCropBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">Áp dụng hình vừa cắt</button>
+        </div>
       </div>
     </div>
   </div>
@@ -621,6 +649,10 @@
         ocrLoading: false,
         ocrStatusText: '',
         geminiApiKey: '',
+        ocrPageCanvases: [],
+        cropTargetQIdx: null,
+        cropPageIdx: 0,
+        cropRect: null,
         selectedDetailStudentId: null
       };
 
@@ -638,8 +670,16 @@
         try { localStorage.setItem(GEMINI_KEY_STORAGE, state.geminiApiKey); } catch (e) {}
       }
 
+      function normalizeLatex(str) {
+        let s = String(str || '');
+        // Fix double-escaped LaTeX commands from JSON OCR (e.g. \\frac -> \frac)
+        s = s.replace(/\\\\([a-zA-Z]+)/g, '\\$1');
+        s = s.replace(/\\\\([{}()\[\],;:|!])/g, '\\$1');
+        return s;
+      }
+
       function escapeHtml(str) {
-        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        return normalizeLatex(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
 
       function showToast(msg) {
@@ -925,7 +965,8 @@ Trả về MẢNG JSON THUẦN đúng schema sau:
 QUY TẮC BẮT BUỘC:
 1. Chỉ dùng "options"+"correct" khi qType="mcq"; chỉ dùng "statements" (4 ý a,b,c,d) khi qType="tf"; chỉ dùng "answer" khi qType="short".
 2. Nếu câu hỏi có HÌNH VẼ MINH HỌA, ĐỒ THỊ HÀM SỐ, hoặc BẢNG BIẾN THIÊN trên trang này, BẮT BUỘC trả về "imageBox": [ymin, xmin, ymax, xmax] theo thang tọa độ chuẩn hóa 0..1000 bao trọn hình vẽ đó (nới rộng nhẹ ~12 đơn vị mỗi cạnh để không cắt mất chữ trên hình). Nếu không có hình vẽ thì để "imageBox": null.
-3. Trích xuất ĐẦY ĐỦ tất cả câu hỏi xuất hiện trên trang này (kể cả trang có 6-10 câu). Nếu trang chỉ là bìa hoặc đáp án không có câu hỏi thì trả về [].`;
+3. QUAN TRỌNG VỀ CẤU TRÚC (ĐỀ – HÌNH – ĐÁP ÁN): Nếu một câu hỏi có phần đề bài ở trên, hình vẽ/đồ thị ở giữa, và các phương án A/B/C/D (hoặc a) b) c) d)) ở phía dưới hình, thì ĐÓ LÀ DUY NHẤT 1 CÂU HỎI — TUYỆT ĐỐI KHÔNG tách thành 2 câu! Hãy gộp phần đề trên hình và phần đáp án dưới hình vào chung 1 phần tử JSON, kèm tọa độ "imageBox" của hình vẽ ở giữa.
+4. Nếu một câu hỏi có nhãn "Câu X.", mỗi nhãn "Câu X." tương ứng ĐÚNG 1 phần tử JSON. Trích xuất ĐẦY ĐỦ tất cả câu hỏi có trên trang. Nếu trang chỉ là bìa/đáp án thì trả về [].`;
 
         const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
         const resp = await fetch(url, {
@@ -965,6 +1006,7 @@ QUY TẮC BẮT BUỘC:
         return arr.map((q, idx) => {
           const cropped = q.imageBox ? cropCanvasRegion(canvas, q.imageBox) : '';
           const out = Object.assign({ id: 'ocr-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6) + '-' + idx, skillId: 'don-dieu' }, q);
+          if (Array.isArray(q.imageBox) && q.imageBox.length === 4) out.sourceBox = q.imageBox;
           delete out.imageBox;
           if (cropped) out.imageData = cropped;
           return out;
@@ -986,6 +1028,7 @@ QUY TẮC BẮT BUỘC:
         render();
 
         const collected = [];
+        state.ocrPageCanvases = [];
         let figureCount = 0;
 
         try {
@@ -1009,8 +1052,11 @@ QUY TẮC BẮT BUỘC:
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
                 await page.render({ canvasContext: ctx, viewport }).promise;
 
+                const pageIdx = state.ocrPageCanvases.length;
+                state.ocrPageCanvases.push({ label: `Trang ${p} (${file.name})`, canvas });
                 const pageQs = await ocrSinglePageCanvas(canvas, `Trang ${p}`, apiKey);
                 pageQs.forEach(q => {
+                  q.sourcePageIndex = pageIdx;
                   if (q.imageData) figureCount++;
                   collected.push(q);
                 });
@@ -1019,8 +1065,11 @@ QUY TẮC BẮT BUỘC:
               state.ocrStatusText = `Đang quét ảnh "${file.name}" • Đã tách ${collected.length} câu...`;
               render();
               const canvas = await fileToCanvas(file);
+              const pageIdx = state.ocrPageCanvases.length;
+              state.ocrPageCanvases.push({ label: file.name, canvas });
               const imgQs = await ocrSinglePageCanvas(canvas, file.name, apiKey);
               imgQs.forEach(q => {
+                q.sourcePageIndex = pageIdx;
                 if (q.imageData) figureCount++;
                 collected.push(q);
               });
@@ -1641,8 +1690,10 @@ QUY TẮC BẮT BUỘC:
                       ${q.qType === 'mcq' ? `<div class="text-slate-600">Các phương án: ${(q.options || []).map((o, oi) => `<span class="${oi === q.correct ? 'font-bold text-emerald-700' : ''}">${['A','B','C','D'][oi]}. ${escapeHtml(o)}</span>`).join(' &nbsp;|&nbsp; ')}</div>` : ''}
                       ${q.qType === 'tf' ? `<div class="text-slate-600 space-y-0.5">${(q.statements || []).map(s => `<div>${escapeHtml(s.text)} — <strong class="${s.answer ? 'text-emerald-700' : 'text-rose-600'}">${s.answer ? 'Đúng' : 'Sai'}</strong></div>`).join('')}</div>` : ''}
                       ${q.qType === 'short' ? `<div class="text-slate-600">Đáp số: <strong>${escapeHtml(q.answer)}</strong></div>` : ''}
-                      <div class="pt-1">
-                        <button type="button" data-attach-fig="${idx}" class="text-[11px] font-bold text-indigo-600 hover:underline">+ ${q.imageData ? 'Đổi ảnh hình vẽ' : 'Gắn ảnh hình vẽ thủ công'}</button>
+                      <div class="pt-1.5 flex flex-wrap items-center gap-3">
+                        ${state.ocrPageCanvases.length > 0 ? `<button type="button" data-open-crop="${idx}" class="text-[11px] font-bold text-amber-700 hover:underline">✂️ Chỉnh khung cắt hình từ trang đề</button>` : ''}
+                        <button type="button" data-attach-fig="${idx}" class="text-[11px] font-bold text-indigo-600 hover:underline">+ ${q.imageData ? 'Tải ảnh khác' : 'Gắn ảnh thủ công'}</button>
+                        ${idx < state.draftQuestions.length - 1 ? `<button type="button" data-merge-next="${idx}" class="text-[11px] font-bold text-emerald-700 hover:underline">⇅ Gộp với câu ${idx + 2}</button>` : ''}
                       </div>
                     </div>
                   `).join('')}
@@ -1755,19 +1806,26 @@ QUY TẮC BẮT BUỘC:
         const m = document.getElementById('studentDetailModal');
         m.classList.remove('hidden'); m.classList.add('flex');
         if (window.lucide) lucide.createIcons();
-        if (window.renderMathInElement) {
-          try {
-            window.renderMathInElement(root, {
-              delimiters: [
-                { left: '$$', right: '$$', display: true },
-                { left: '$', right: '$', display: false },
-                { left: '\\(', right: '\\)', display: false },
-                { left: '\\[', right: '\\]', display: true }
-              ],
-              throwOnError: false
-            });
-          } catch (e) {}
+        function runKatex(el, retries) {
+          if (!el) return;
+          if (typeof window.renderMathInElement === 'function') {
+            try {
+              window.renderMathInElement(el, {
+                delimiters: [
+                  { left: '$$', right: '$$', display: true },
+                  { left: '$', right: '$', display: false },
+                  { left: '\\(', right: '\\)', display: false },
+                  { left: '\\[', right: '\\]', display: true }
+                ],
+                throwOnError: false,
+                strict: false
+              });
+            } catch (e) {}
+          } else if (retries > 0) {
+            setTimeout(() => runKatex(el, retries - 1), 150);
+          }
         }
+        requestAnimationFrame(() => runKatex(root, 8));
       }
 
       function gradeAndSubmitQuiz() {
@@ -1907,6 +1965,148 @@ QUY TẮC BẮT BUỘC:
         }
         if (window.lucide) lucide.createIcons();
       }
+
+      // Interactive Crop Editor Functions
+      let cropDragging = false;
+      let cropStart = null;
+      let cropScale = 1;
+
+      function drawCropCanvas() {
+        const canvas = document.getElementById('cropCanvas');
+        const pageEntry = state.ocrPageCanvases[state.cropPageIdx];
+        if (!canvas || !pageEntry) return;
+        const src = pageEntry.canvas;
+        const maxDisplayW = Math.min(680, window.innerWidth - 56);
+        cropScale = src.width > maxDisplayW ? (maxDisplayW / src.width) : 1;
+        canvas.width = Math.round(src.width * cropScale);
+        canvas.height = Math.round(src.height * cropScale);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(src, 0, 0, canvas.width, canvas.height);
+
+        if (state.cropRect) {
+          const r = state.cropRect;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.clearRect(r.x, r.y, r.w, r.h);
+          ctx.drawImage(
+            src,
+            r.x / cropScale, r.y / cropScale, r.w / cropScale, r.h / cropScale,
+            r.x, r.y, r.w, r.h
+          );
+          ctx.strokeStyle = '#4f46e5';
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([6, 4]);
+          ctx.strokeRect(r.x, r.y, r.w, r.h);
+          ctx.setLineDash([]);
+        }
+      }
+
+      function openCropModal(qIdx) {
+        if (!state.ocrPageCanvases.length) {
+          showToast('Chưa có trang đề nào trong bộ nhớ để cắt hình');
+          return;
+        }
+        const q = state.draftQuestions[qIdx];
+        if (!q) return;
+        state.cropTargetQIdx = qIdx;
+        state.cropPageIdx = (q.sourcePageIndex !== undefined && state.ocrPageCanvases[q.sourcePageIndex]) ? q.sourcePageIndex : 0;
+
+        const sel = document.getElementById('cropPageSelect');
+        sel.innerHTML = state.ocrPageCanvases.map((p, i) => `<option value="${i}" ${i === state.cropPageIdx ? 'selected' : ''}>${escapeHtml(p.label)}</option>`).join('');
+
+        const m = document.getElementById('cropModal');
+        m.classList.remove('hidden'); m.classList.add('flex');
+
+        // Pre-populate existing crop box if available
+        const src = state.ocrPageCanvases[state.cropPageIdx].canvas;
+        const maxDisplayW = Math.min(680, window.innerWidth - 56);
+        const sc = src.width > maxDisplayW ? (maxDisplayW / src.width) : 1;
+        if (Array.isArray(q.sourceBox) && q.sourceBox.length === 4) {
+          const [ymin, xmin, ymax, xmax] = q.sourceBox;
+          state.cropRect = {
+            x: (xmin / 1000) * src.width * sc,
+            y: (ymin / 1000) * src.height * sc,
+            w: ((xmax - xmin) / 1000) * src.width * sc,
+            h: ((ymax - ymin) / 1000) * src.height * sc
+          };
+        } else {
+          state.cropRect = null;
+        }
+        drawCropCanvas();
+      }
+
+      function getCanvasPoint(evt, canvas) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        return {
+          x: Math.max(0, Math.min(canvas.width, (clientX - rect.left) * (canvas.width / rect.width))),
+          y: Math.max(0, Math.min(canvas.height, (clientY - rect.top) * (canvas.height / rect.height)))
+        };
+      }
+
+      const cropCanvasEl = document.getElementById('cropCanvas');
+      if (cropCanvasEl) {
+        const startDrag = (evt) => {
+          evt.preventDefault();
+          cropDragging = true;
+          cropStart = getCanvasPoint(evt, cropCanvasEl);
+          state.cropRect = { x: cropStart.x, y: cropStart.y, w: 0, h: 0 };
+        };
+        const moveDrag = (evt) => {
+          if (!cropDragging || !cropStart) return;
+          evt.preventDefault();
+          const pt = getCanvasPoint(evt, cropCanvasEl);
+          state.cropRect = {
+            x: Math.min(cropStart.x, pt.x),
+            y: Math.min(cropStart.y, pt.y),
+            w: Math.abs(pt.x - cropStart.x),
+            h: Math.abs(pt.y - cropStart.y)
+          };
+          drawCropCanvas();
+        };
+        const endDrag = () => { cropDragging = false; };
+
+        cropCanvasEl.addEventListener('mousedown', startDrag);
+        window.addEventListener('mousemove', moveDrag);
+        window.addEventListener('mouseup', endDrag);
+        cropCanvasEl.addEventListener('touchstart', startDrag, { passive: false });
+        cropCanvasEl.addEventListener('touchmove', moveDrag, { passive: false });
+        cropCanvasEl.addEventListener('touchend', endDrag);
+      }
+
+      document.getElementById('cropPageSelect').addEventListener('change', (e) => {
+        state.cropPageIdx = Number(e.target.value);
+        state.cropRect = null;
+        drawCropCanvas();
+      });
+
+      document.getElementById('applyCropBtn').addEventListener('click', () => {
+        const r = state.cropRect;
+        const pageEntry = state.ocrPageCanvases[state.cropPageIdx];
+        if (!r || r.w < 12 || r.h < 12 || !pageEntry) {
+          showToast('Hãy kéo khoanh một vùng hình vẽ trước khi bấm Áp dụng!');
+          return;
+        }
+        const src = pageEntry.canvas;
+        const box = [
+          Math.round((r.y / cropScale / src.height) * 1000),
+          Math.round((r.x / cropScale / src.width) * 1000),
+          Math.round(((r.y + r.h) / cropScale / src.height) * 1000),
+          Math.round(((r.x + r.w) / cropScale / src.width) * 1000)
+        ];
+        const cropped = cropCanvasRegion(src, box);
+        const q = state.draftQuestions[state.cropTargetQIdx];
+        if (q && cropped) {
+          q.imageData = cropped;
+          q.sourcePageIndex = state.cropPageIdx;
+          q.sourceBox = box;
+        }
+        const m = document.getElementById('cropModal');
+        m.classList.add('hidden'); m.classList.remove('flex');
+        render();
+        showToast('Đã cập nhật hình vẽ theo đúng khung bạn chọn!');
+      });
 
       // Click Delegation
       document.addEventListener('click', (e) => {
@@ -2059,6 +2259,39 @@ QUY TẮC BẮT BUỘC:
           render(); return;
         }
 
+        const openCrop = e.target.closest('[data-open-crop]');
+        if (openCrop) {
+          openCropModal(Number(openCrop.getAttribute('data-open-crop')));
+          return;
+        }
+
+        const mergeNext = e.target.closest('[data-merge-next]');
+        if (mergeNext) {
+          const i = Number(mergeNext.getAttribute('data-merge-next'));
+          const q1 = state.draftQuestions[i];
+          const q2 = state.draftQuestions[i + 1];
+          if (q1 && q2) {
+            q1.prompt = (q1.prompt || '') + (q2.prompt ? ' ' + q2.prompt : '');
+            if (!q1.imageData && q2.imageData) {
+              q1.imageData = q2.imageData;
+              q1.sourcePageIndex = q2.sourcePageIndex;
+              q1.sourceBox = q2.sourceBox;
+            }
+            if (q2.qType === 'mcq' && q2.options && q2.options.length) {
+              q1.qType = 'mcq'; q1.options = q2.options; q1.correct = q2.correct;
+            } else if (q2.qType === 'tf' && q2.statements && q2.statements.length) {
+              q1.qType = 'tf'; q1.statements = q2.statements;
+            } else if (q1.qType === 'short' && q2.answer) {
+              q1.answer = q2.answer;
+            }
+            if (q2.explain) q1.explain = q2.explain;
+            state.draftQuestions.splice(i + 1, 1);
+            render();
+            showToast('Đã gộp thành 1 câu hỏi hoàn chỉnh!');
+          }
+          return;
+        }
+
         const attFig = e.target.closest('[data-attach-fig]');
         if (attFig) {
           state.pendingFigureIdx = Number(attFig.getAttribute('data-attach-fig'));
@@ -2069,13 +2302,19 @@ QUY TẮC BẮT BUỘC:
 
         if (e.target.closest('#publishAssignmentBtn')) {
           const title = (document.getElementById('draftTitleInput')?.value || state.draftTitle || '').trim() || 'Đề luyện tập mới';
+          const cleanQuestions = state.draftQuestions.map(q => {
+            const copy = Object.assign({}, q);
+            delete copy.sourcePageIndex;
+            delete copy.sourceBox;
+            return copy;
+          });
           const asg = {
             id: 'asg-' + Date.now(),
             classId: state.draftClassId,
             title,
             targetPercent: state.draftTarget,
             createdBy: fbUser?.email || 'Giáo viên',
-            questions: state.draftQuestions
+            questions: cleanQuestions
           };
           saveAssignmentToCloud(asg);
           state.draftQuestions = [];
