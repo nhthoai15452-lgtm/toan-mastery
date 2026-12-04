@@ -11,8 +11,8 @@ export const config = {
 
 const MODEL_CHAIN = [
   'gemini-2.5-flash',
-  'gemini-2.5-flash-lite',
-  'gemini-2.0-flash'
+  'gemini-3.8-flash',
+  'gemini-2.5-flash-lite'
 ];
 
 export default async function handler(req, res) {
@@ -94,6 +94,7 @@ QUY TẮC BẮT BUỘC:
       lastError = data.error?.message || `HTTP ${resp.status}`;
       // On high demand (503/429/500/404), automatically try next fallback model
       if (![429, 500, 503, 404].includes(resp.status)) break;
+      await new Promise(r => setTimeout(r, 900));
     }
 
     return res.status(502).json({ error: lastError || 'Máy chủ AI đang quá tải tạm thời, vui lòng thử lại sau vài giây.' });

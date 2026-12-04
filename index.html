@@ -650,7 +650,7 @@
               }
 
               // Scan 3 pages in parallel per batch (3x faster while preserving exact page order!)
-              const BATCH_SIZE = 3;
+              const BATCH_SIZE = 2;
               for (let start = 0; start < pageEntries.length; start += BATCH_SIZE) {
                 const batch = pageEntries.slice(start, start + BATCH_SIZE);
                 const endNum = batch[batch.length - 1].p;
