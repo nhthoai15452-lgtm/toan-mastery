@@ -1,4 +1,4 @@
-const CACHE_NAME = 'toan-mastery-pwa-v4';
+const CACHE_NAME = 'toan-mastery-pwa-v5';
 const APP_SHELL = [
   './',
   './index.html',
