@@ -1,5 +1,5 @@
 // Vercel Serverless Function: /api/ocr
-// Reads process.env.GEMINI_API_KEY securely on the server — NO teacher ever needs to enter an API key!
+// Reads process.env.GEMINI_API_KEY securely on the server with automatic multi-model fallback on 503/429!
 
 export const config = {
   api: {
@@ -8,6 +8,12 @@ export const config = {
     }
   }
 };
+
+const MODEL_CHAIN = [
+  'gemini-2.5-flash',
+  'gemini-2.5-flash-lite',
+  'gemini-2.0-flash'
+];
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -50,10 +56,9 @@ QUY TẮC BẮT BUỘC:
 4. Nếu câu hỏi có hình vẽ/đồ thị/bảng biến thiên, trả về "imageBox": [ymin, xmin, ymax, xmax] (thang 0..1000, nới nhẹ 12 đơn vị mỗi cạnh); không có hình thì để null.
 5. Nếu trang này chỉ là trang bìa hoặc bảng đáp án không chứa nội dung câu hỏi thì trả về [].`;
 
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-
     let lastError = null;
-    for (let attempt = 0; attempt < 2; attempt++) {
+    for (const modelName of MODEL_CHAIN) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
       const resp = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -83,14 +88,15 @@ QUY TẮC BẮT BUỘC:
           const lb = cleaned.lastIndexOf(']');
           if (lb > 0) questions = JSON.parse(cleaned.slice(0, lb + 1));
         }
-        return res.status(200).json({ questions: Array.isArray(questions) ? questions : [] });
+        return res.status(200).json({ questions: Array.isArray(questions) ? questions : [], modelUsed: modelName });
       }
+
       lastError = data.error?.message || `HTTP ${resp.status}`;
-      if (resp.status !== 429 && resp.status < 500) break;
-      await new Promise(r => setTimeout(r, 1200));
+      // On high demand (503/429/500/404), automatically try next fallback model
+      if (![429, 500, 503, 404].includes(resp.status)) break;
     }
 
-    return res.status(502).json({ error: lastError || 'Lỗi gọi máy chủ OCR' });
+    return res.status(502).json({ error: lastError || 'Máy chủ AI đang quá tải tạm thời, vui lòng thử lại sau vài giây.' });
   } catch (err) {
     return res.status(500).json({ error: err.message || 'Lỗi xử lý OCR trên máy chủ' });
   }

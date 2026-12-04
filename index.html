@@ -662,7 +662,7 @@
           showToast(`Đã tách xong ${collected.length} câu hỏi!`);
         } catch (err) {
           state.ocrStatusText = 'Lỗi: ' + (err.message || 'Không quét được tệp');
-          showToast('Quét đề gặp lỗi — kiểm tra lại GEMINI_API_KEY trên Vercel');
+          showToast('Quét đề gặp lỗi tạm thời — bạn thử bấm lại sau vài giây nhé!');
         } finally {
           state.ocrLoading = false;
           render();
