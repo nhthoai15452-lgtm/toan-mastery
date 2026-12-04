@@ -162,7 +162,7 @@
 
     let fbApp = null, fbAuth = null, fbDb = null, googleProvider = null;
     let fbReady = false, fbUser = null;
-    let unsubStudents = null, unsubClasses = null, unsubAssignments = null;
+    let unsubStudents = null, unsubClasses = null, unsubAssignments = null, unsubRemedial = null;
 
     try {
       fbApp = initializeApp(firebaseConfig);
@@ -273,11 +273,121 @@
             if (level === 1) { const k = pickDifferent([2, 3, 4, 5], prevSeed); return { seed: k, levelTitle: 'Mức 2/3: Tính a/c', type: 'number', prompt: `Cho $y = \\frac{${2 * k}x + 1}{2x - 3}$. Tỉ số $a/c$ bằng:`, placeholder: 'Nhập số...', answer: String(k), hint: `${2 * k}/2 = ${k}.` }; }
             const val = pickDifferent([2, 3, 4, 5], prevSeed); const sh = shuffleWithCorrect([`$y = ${val}$`, `$x = ${val}$`], 0); return { seed: val, levelTitle: 'Mức 3/3: Ký hiệu TCN', type: 'choice', prompt: `Đường tiệm cận NGANG đi qua tung độ ${val} viết là:`, options: sh.options, correct: sh.correct, hint: 'Ngang luôn là y =.' };
           }
+        },
+        'oxyz-vecto': {
+          chapter: 'Chương 2. Vectơ & Hệ tọa độ Oxyz',
+          prereqs: ['Phép trừ tọa độ $B - A$', 'Công thức tích vô hướng $\vec{u}\cdot\vec{v}$'],
+          title: 'Lấy gốc: Tọa độ Vectơ & Tích vô hướng Oxyz', mindmapCenter: 'Vectơ Oxyz',
+          mindmapNodes: [
+            { title: 'B1. Tọa độ AB', detail: 'Lấy tọa độ B trừ tọa độ A', color: '#4f46e5', bg: '#eef2ff' },
+            { title: 'B2. Tích vô hướng', detail: 'x₁x₂ + y₁y₂ + z₁z₂', color: '#0284c7', bg: '#e0f2fe' },
+            { title: 'B3. Độ dài / Góc', detail: '|u| = √(x² + y² + z²)', color: '#059669', bg: '#d1fae5' }
+          ],
+          generateProblem: (prevSeed) => {
+            const x = pickDifferent([1, 2, 3, 4], prevSeed), y = pickDifferent([1, 2, 3], null);
+            return {
+              seed: x, problemTitle: `Cho $A(1; 2; 0)$ và $B(${1 + x}; ${2 + y}; 2)$. Tính tọa độ $\overrightarrow{AB}$`,
+              steps: [
+                { label: 'Bước 1: Hoành độ $x_B - x_A$', type: 'number', prompt: `Tính hoành độ của $\overrightarrow{AB}$: $(${1 + x}) - 1 = ?$`, placeholder: 'Nhập số...', answer: String(x), foundationId: 'mod-phuong-trinh', deepGap: 'Phép trừ tọa độ điểm B - A' },
+                { label: 'Bước 2: Tung độ $y_B - y_A$', type: 'number', prompt: `Tính tung độ của $\overrightarrow{AB}$: $(${2 + y}) - 2 = ?$`, placeholder: 'Nhập số...', answer: String(y), foundationId: 'mod-phuong-trinh', deepGap: 'Phép trừ tọa độ điểm B - A' },
+                { label: 'Bước 3: Cao độ $z_B - z_A$', type: 'number', prompt: 'Tính cao độ của $\overrightarrow{AB}$: $2 - 0 = ?$', placeholder: 'Nhập số...', answer: '2', foundationId: 'mod-phuong-trinh', deepGap: 'Phép trừ tọa độ điểm B - A' }
+              ]
+            };
+          }
+        },
+        'oxyz-mp': {
+          chapter: 'Chương 5. Phương pháp tọa độ Oxyz',
+          prereqs: ['Đọc vectơ pháp tuyến $(A; B; C)$', 'Thay điểm kiểm tra thuộc mặt phẳng'],
+          title: 'Lấy gốc: Phương trình Mặt phẳng & Đường thẳng Oxyz', mindmapCenter: 'Mặt phẳng',
+          mindmapNodes: [
+            { title: 'B1. Vectơ pháp tuyến', detail: 'n = (A; B; C) đứng trước x,y,z', color: '#4f46e5', bg: '#eef2ff' },
+            { title: 'B2. Viết PT mặt phẳng', detail: 'A(x-x₀)+B(y-y₀)+C(z-z₀)=0', color: '#0284c7', bg: '#e0f2fe' },
+            { title: 'B3. Khoảng cách', detail: '|Ax₀+By₀+Cz₀+D| / √(A²+B²+C²)', color: '#059669', bg: '#d1fae5' }
+          ],
+          generateProblem: (prevSeed) => {
+            const a = pickDifferent([2, 3, 4, 5], prevSeed), b = pickDifferent([1, 2, 3], null);
+            const sh = shuffleWithCorrect([`$(${a}; -${b}; 1)$`, `$(${a}; ${b}; -4)$`, `$(-${a}; ${b}; 4)$`], 0);
+            return {
+              seed: a, problemTitle: `Cho mặt phẳng $(P): ${a}x - ${b}y + z - 4 = 0$. Xác định vectơ pháp tuyến`,
+              steps: [
+                { label: 'Bước 1: Hệ số của $x$', type: 'number', prompt: 'Hệ số $A$ đứng trước $x$ trong $(P)$ bằng:', placeholder: 'Nhập số...', answer: String(a), foundationId: 'mod-phuong-trinh', deepGap: 'Đọc hệ số mặt phẳng Ax+By+Cz+D=0' },
+                { label: 'Bước 2: Hệ số của $y$', type: 'number', prompt: `Hệ số $B$ đứng trước $y$ trong $(P)$ bằng (chú ý dấu trừ):`, placeholder: `VD: -${b}`, answer: String(-b), foundationId: 'mod-phuong-trinh', deepGap: 'Đọc dấu hệ số mặt phẳng' },
+                { label: 'Bước 3: Chọn vectơ pháp tuyến $\vec{n}$', type: 'choice', prompt: 'Một vectơ pháp tuyến của $(P)$ là:', options: sh.options, correct: sh.correct, foundationId: 'mod-phuong-trinh', deepGap: 'Xác định vectơ pháp tuyến Oxyz' }
+              ]
+            };
+          }
+        },
+        'thong-ke': {
+          chapter: 'Chương 3. Mẫu số liệu ghép nhóm',
+          prereqs: ['Tính khoảng biến thiên $R = u_{max} - u_{min}$', 'Đọc nhóm chứa tứ phân vị'],
+          title: 'Lấy gốc: Số đặc trưng Mẫu số liệu ghép nhóm', mindmapCenter: 'Thống kê',
+          mindmapNodes: [
+            { title: 'B1. Khoảng biến thiên', detail: 'R = Đầu mút lớn nhất − nhỏ nhất', color: '#4f46e5', bg: '#eef2ff' },
+            { title: 'B2. Tứ phân vị Q₁, Q₃', detail: 'Khoảng tứ phân vị ΔQ = Q₃ − Q₁', color: '#0284c7', bg: '#e0f2fe' },
+            { title: 'B3. Độ lệch chuẩn', detail: 's = √(Phương sai s²)', color: '#059669', bg: '#d1fae5' }
+          ],
+          generateProblem: (prevSeed) => {
+            const minV = pickDifferent([10, 15, 20], prevSeed), maxV = minV + pickDifferent([30, 40, 50], null);
+            const q1 = minV + 10, q3 = maxV - 10;
+            return {
+              seed: minV, problemTitle: `Mẫu số liệu ghép nhóm có đầu mút từ $[${minV}; ${maxV}]$, biết $Q_1 = ${q1}, Q_3 = ${q3}$`,
+              steps: [
+                { label: 'Bước 1: Tính khoảng biến thiên $R$', type: 'number', prompt: `Tính $R = ${maxV} - ${minV} = ?$`, placeholder: 'Nhập số...', answer: String(maxV - minV), foundationId: 'mod-phuong-trinh', deepGap: 'Công thức khoảng biến thiên R' },
+                { label: 'Bước 2: Tính khoảng tứ phân vị $\Delta_Q$', type: 'number', prompt: `Tính $\Delta_Q = Q_3 - Q_1 = ${q3} - ${q1} = ?$`, placeholder: 'Nhập số...', answer: String(q3 - q1), foundationId: 'mod-phuong-trinh', deepGap: 'Công thức khoảng tứ phân vị ΔQ' },
+                { label: 'Bước 3: Mối liên hệ Phương sai & Độ lệch chuẩn', type: 'number', prompt: 'Nếu phương sai $s^2 = 9$ thì độ lệch chuẩn $s$ bằng:', placeholder: 'Nhập số...', answer: '3', foundationId: 'mod-phuong-trinh', deepGap: 'Liên hệ phương sai và độ lệch chuẩn' }
+              ]
+            };
+          }
+        },
+        'nguyen-ham': {
+          chapter: 'Chương 4. Nguyên hàm – Tích phân',
+          prereqs: ['Đạo hàm lũy thừa (ngược)', 'Công thức Newton – Leibniz $F(b) - F(a)$'],
+          title: 'Lấy gốc: Nguyên hàm & Tích phân cơ bản', mindmapCenter: 'Tích phân',
+          mindmapNodes: [
+            { title: 'B1. Công thức lũy thừa', detail: '∫ xⁿ dx = xⁿ⁺¹ / (n+1) + C', color: '#4f46e5', bg: '#eef2ff' },
+            { title: 'B2. Tính chất tách tổng', detail: '∫(f ± g) = ∫f ± ∫g', color: '#0284c7', bg: '#e0f2fe' },
+            { title: 'B3. Thế cận [a; b]', detail: '∫_a^b f(x)dx = F(b) − F(a)', color: '#059669', bg: '#d1fae5' }
+          ],
+          generateProblem: (prevSeed) => {
+            const b = pickDifferent([2, 3, 4], prevSeed);
+            const sh = shuffleWithCorrect([`$F(x) = x^2$`, `$F(x) = 2x^2$`, `$F(x) = \frac{x^2}{2}$`], 0);
+            return {
+              seed: b, problemTitle: `Tính tích phân $I = \int_0^{${b}} 2x\,dx$`,
+              steps: [
+                { label: 'Bước 1: Tìm nguyên hàm $F(x)$ của $2x$', type: 'choice', prompt: 'Một nguyên hàm của $f(x) = 2x$ là:', options: sh.options, correct: sh.correct, foundationId: 'mod-dao-ham', deepGap: 'Bảng nguyên hàm lũy thừa cơ bản' },
+                { label: `Bước 2: Tính $F(${b})$`, type: 'number', prompt: `Với $F(x) = x^2$, tính $F(${b}) = ${b}^2 = ?$`, placeholder: 'Nhập số...', answer: String(b * b), foundationId: 'mod-phuong-trinh', deepGap: 'Thế cận trên vào nguyên hàm' },
+                { label: 'Bước 3: Kết quả $F(b) - F(0)$', type: 'number', prompt: `Tính $I = F(${b}) - F(0) = ${b * b} - 0 = ?$`, placeholder: 'Nhập số...', answer: String(b * b), foundationId: 'mod-phuong-trinh', deepGap: 'Công thức Newton – Leibniz' }
+              ]
+            };
+          }
+        },
+        'xac-suat': {
+          chapter: 'Chương 6. Xác suất có điều kiện',
+          prereqs: ['Định nghĩa $P(A|B) = \frac{P(A \cap B)}{P(B)}$', 'Công thức xác suất toàn phần & Bayes'],
+          title: 'Lấy gốc: Xác suất có điều kiện & Công thức Bayes', mindmapCenter: 'Xác suất ĐK',
+          mindmapNodes: [
+            { title: 'B1. Xác suất ĐK', detail: 'P(A|B) = P(A∩B) / P(B)', color: '#4f46e5', bg: '#eef2ff' },
+            { title: 'B2. Công thức nhân', detail: 'P(A∩B) = P(B)·P(A|B)', color: '#0284c7', bg: '#e0f2fe' },
+            { title: 'B3. Công thức Bayes', detail: 'P(B|A) = P(B)P(A|B) / P(A)', color: '#059669', bg: '#d1fae5' }
+          ],
+          generateProblem: (prevSeed) => {
+            const pb = pickDifferent([0.4, 0.5, 0.8], prevSeed), ans = 0.5, pab = Number((pb * ans).toFixed(2));
+            const sh = shuffleWithCorrect(['$P(A|B) = \frac{P(A\cap B)}{P(B)}$', '$P(A|B) = \frac{P(B)}{P(A\cap B)}$', '$P(A|B) = P(A) + P(B)$'], 0);
+            return {
+              seed: pb, problemTitle: `Biết $P(B) = ${pb}$ và $P(A \cap B) = ${pab}$. Tính $P(A|B)$`,
+              steps: [
+                { label: 'Bước 1: Chọn đúng công thức $P(A|B)$', type: 'choice', prompt: 'Công thức xác suất có điều kiện $P(A|B)$ là:', options: sh.options, correct: sh.correct, foundationId: 'mod-phuong-trinh', deepGap: 'Công thức xác suất có điều kiện' },
+                { label: 'Bước 2: Nhận diện tử số và mẫu số', type: 'number', prompt: `Mẫu số trong công thức $P(A|B)$ là $P(B)$ bằng bao nhiêu? (Nhập số thập phân VD: ${pb})`, placeholder: `VD: ${pb}`, answer: String(pb), foundationId: 'mod-phuong-trinh', deepGap: 'Phân biệt P(A|B) và P(B|A)' },
+                { label: 'Bước 3: Tính kết quả $P(A|B)$', type: 'number', prompt: `Tính $\frac{${pab}}{${pb}} = ?$`, placeholder: 'VD: 0.5', answer: '0.5', foundationId: 'mod-phuong-trinh', deepGap: 'Tính thương xác suất có điều kiện' }
+              ]
+            };
+          }
         }
       };
 
       const REMEDIAL_LESSONS = {
         'don-dieu': {
+          chapter: 'Chương 1. Ứng dụng Đạo hàm', prereqs: ['Đạo hàm công thức', 'Giải PT bậc 2', 'Xét dấu tam thức'],
           title: 'Lấy gốc: Xét tính đồng biến – nghịch biến', mindmapCenter: 'Đơn điệu',
           mindmapNodes: [
             { title: 'B1. Tính đạo hàm', detail: "(xⁿ)' = n·xⁿ⁻¹", color: '#4f46e5', bg: '#eef2ff' },
@@ -301,6 +411,7 @@
           }
         },
         'cuc-tri': {
+          chapter: 'Chương 1. Ứng dụng Đạo hàm', prereqs: ['Đạo hàm công thức', 'Giải PT tích', 'Bội lẻ / bội chẵn'],
           title: 'Lấy gốc: Đếm số điểm cực trị', mindmapCenter: 'Cực trị',
           mindmapNodes: [
             { title: "B1. Tìm nghiệm y' = 0", detail: 'Phân tích nhân tử', color: '#4f46e5', bg: '#eef2ff' },
@@ -321,6 +432,7 @@
           }
         },
         'gtln-gtnn': {
+          chapter: 'Chương 1. Ứng dụng Đạo hàm', prereqs: ['Đạo hàm', 'Lọc nghiệm trên đoạn', 'So sánh đầu mút'],
           title: 'Lấy gốc: Tìm GTLN – GTNN trên đoạn', mindmapCenter: 'Max / Min',
           mindmapNodes: [
             { title: "B1. Giải y' = 0", detail: 'Lấy x₀ ∈ (a; b)', color: '#4f46e5', bg: '#eef2ff' },
@@ -341,6 +453,7 @@
           }
         },
         'tcn': {
+          chapter: 'Chương 1. Ứng dụng Đạo hàm', prereqs: ['Hệ số x tử/mẫu', 'Ký hiệu y ='],
           title: 'Lấy gốc: Đường tiệm cận ngang', mindmapCenter: 'TCN (y=?)',
           mindmapNodes: [
             { title: 'B1. Tìm hệ số a', detail: 'Hệ số x ở TỬ', color: '#4f46e5', bg: '#eef2ff' },
@@ -361,6 +474,7 @@
           }
         },
         'tcd': {
+          chapter: 'Chương 1. Ứng dụng Đạo hàm', prereqs: ['Giải mẫu = 0', 'Kiểm tra tử ≠ 0', 'Ký hiệu x ='],
           title: 'Lấy gốc: Đường tiệm cận đứng', mindmapCenter: 'TCĐ (x=?)',
           mindmapNodes: [
             { title: 'B1. Cho mẫu = 0', detail: 'Giải tìm x₀', color: '#4f46e5', bg: '#eef2ff' },
@@ -390,6 +504,19 @@
         teacherClassFilter: '12-LT-THPT',
         classes: [...DEFAULT_CLASSES],
         assignments: [SAMPLE_ASSIGNMENT],
+        customRemedialTopics: [],
+        wrongMapBySkill: {},
+        remEditor: {
+          id: '', title: '', chapter: '', mindmapCenter: '', videoUrl: '',
+          nodes: [{ title: 'B1. ', detail: '' }, { title: 'B2. ', detail: '' }, { title: 'B3. ', detail: '' }],
+          problemTitle: '',
+          steps: [
+            { label: 'Bước 1', type: 'number', prompt: '', options: ['', '', ''], correct: 0, answer: '', foundationId: 'mod-dao-ham' },
+            { label: 'Bước 2', type: 'number', prompt: '', options: ['', '', ''], correct: 0, answer: '', foundationId: 'mod-phuong-trinh' },
+            { label: 'Bước 3', type: 'number', prompt: '', options: ['', '', ''], correct: 0, answer: '', foundationId: 'mod-xet-dau' }
+          ],
+          aiPrompt: '', aiLoading: false
+        },
         cloudStudents: [],
         studentView: 'home', // 'home' | 'join' | 'quiz' | 'result' | 'remedial'
         student: {
@@ -479,6 +606,149 @@
         } catch (err) { showToast('Chưa đồng bộ được: ' + (err?.message || 'kiểm tra Firestore Rules')); }
       }
 
+      function toYoutubeEmbedUrl(rawUrl) {
+        const u = String(rawUrl || '').trim();
+        if (!u) return '';
+        const m = u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{6,})/);
+        return m ? `https://www.youtube.com/embed/${m[1]}` : '';
+      }
+
+      function getAllRemedialTopics() {
+        const customMap = {};
+        (state.customRemedialTopics || []).forEach(t => { customMap[t.id] = t; });
+        const list = Object.keys(REMEDIAL_LESSONS).map(id => {
+          if (customMap[id]) return Object.assign({ isBuiltIn: false, isCustomized: true }, customMap[id]);
+          return {
+            id,
+            title: REMEDIAL_LESSONS[id].title,
+            chapter: REMEDIAL_LESSONS[id].chapter || 'Chuyên đề Toán 12',
+            prereqs: REMEDIAL_LESSONS[id].prereqs || [],
+            isBuiltIn: true
+          };
+        });
+        (state.customRemedialTopics || []).forEach(t => {
+          if (!REMEDIAL_LESSONS[t.id]) list.push(Object.assign({ isBuiltIn: false }, t));
+        });
+        return list;
+      }
+
+      function getRemedialLessonById(id) {
+        const custom = (state.customRemedialTopics || []).find(t => t.id === id);
+        if (custom) {
+          const colors = [
+            { color: '#4f46e5', bg: '#eef2ff' },
+            { color: '#0284c7', bg: '#e0f2fe' },
+            { color: '#059669', bg: '#d1fae5' }
+          ];
+          const nodes = (custom.nodes && custom.nodes.length === 3 ? custom.nodes : [
+            { title: 'B1. Kiến thức gốc', detail: custom.formula || 'Nắm công thức cốt lõi' },
+            { title: 'B2. Biến đổi', detail: 'Thực hiện từng bước' },
+            { title: 'B3. Kiểm tra', detail: 'Chốt kết quả chính xác' }
+          ]).map((n, i) => Object.assign({}, colors[i], n));
+          const steps = (Array.isArray(custom.steps) && custom.steps.length) ? custom.steps : [{
+            label: 'Bước kiểm tra hiểu bài',
+            type: 'number',
+            prompt: custom.practicePrompt || 'Nhập đáp số đúng:',
+            placeholder: 'Nhập đáp số...',
+            answer: String(custom.practiceAnswer || '1').trim(),
+            foundationId: custom.linkedFoundation || 'mod-dao-ham',
+            deepGap: custom.title
+          }];
+          return {
+            title: custom.title,
+            chapter: custom.chapter || 'Chuyên đề GV soạn',
+            mindmapCenter: custom.mindmapCenter || 'Kiến thức gốc',
+            mindmapNodes: nodes,
+            videoUrl: custom.videoUrl || '',
+            generateProblem: () => ({
+              seed: 1,
+              problemTitle: custom.problemTitle || custom.title,
+              steps: steps.map(s => Object.assign({ placeholder: 'Nhập đáp số...', deepGap: custom.title }, s))
+            })
+          };
+        }
+        return REMEDIAL_LESSONS[id] || REMEDIAL_LESSONS['don-dieu'];
+      }
+
+      function loadTopicIntoEditor(topicId) {
+        const lesson = getRemedialLessonById(topicId);
+        const prob = lesson.generateProblem(null);
+        state.remEditor = {
+          id: topicId,
+          title: lesson.title || '',
+          chapter: lesson.chapter || '',
+          mindmapCenter: lesson.mindmapCenter || '',
+          videoUrl: lesson.videoUrl || '',
+          nodes: (lesson.mindmapNodes || []).slice(0, 3).map(n => ({ title: n.title || '', detail: n.detail || '' })),
+          problemTitle: prob.problemTitle || '',
+          steps: (prob.steps || []).slice(0, 3).map(s => ({
+            label: s.label || '',
+            type: s.type === 'choice' ? 'choice' : 'number',
+            prompt: s.prompt || '',
+            options: Array.isArray(s.options) && s.options.length ? s.options.slice(0, 4) : ['', '', ''],
+            correct: Number(s.correct) || 0,
+            answer: s.answer !== undefined ? String(s.answer) : '',
+            foundationId: s.foundationId || 'mod-dao-ham'
+          })),
+          aiPrompt: '',
+          aiLoading: false
+        };
+        while (state.remEditor.nodes.length < 3) state.remEditor.nodes.push({ title: '', detail: '' });
+        while (state.remEditor.steps.length < 3) state.remEditor.steps.push({ label: 'Bước ' + (state.remEditor.steps.length + 1), type: 'number', prompt: '', options: ['', '', ''], correct: 0, answer: '', foundationId: 'mod-phuong-trinh' });
+      }
+
+      async function requestAiDraftRemedial() {
+        const promptText = (document.getElementById('remAiPromptInput')?.value || state.remEditor.aiPrompt || '').trim();
+        if (!promptText) { showToast('Hãy nhập yêu cầu cho AI soạn nháp (VD: Soạn lấy gốc Logarit cơ bản...)'); return; }
+        state.remEditor.aiPrompt = promptText;
+        state.remEditor.aiLoading = true;
+        render();
+        try {
+          const resp = await fetch('/api/draft-remedial', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ teacherPrompt: promptText })
+          });
+          const data = await resp.json();
+          if (!resp.ok || !data.draft) throw new Error(data.error || 'AI chưa phản hồi được');
+          const dr = data.draft;
+          state.remEditor.title = dr.title || state.remEditor.title;
+          state.remEditor.chapter = dr.chapter || state.remEditor.chapter;
+          state.remEditor.mindmapCenter = dr.mindmapCenter || state.remEditor.mindmapCenter;
+          if (Array.isArray(dr.mindmapNodes) && dr.mindmapNodes.length >= 3) {
+            state.remEditor.nodes = dr.mindmapNodes.slice(0, 3).map(n => ({ title: n.title || '', detail: n.detail || '' }));
+          }
+          state.remEditor.problemTitle = dr.problemTitle || state.remEditor.problemTitle;
+          if (Array.isArray(dr.steps) && dr.steps.length >= 1) {
+            state.remEditor.steps = dr.steps.slice(0, 3).map((s, idx) => ({
+              label: s.label || ('Bước ' + (idx + 1)),
+              type: s.type === 'choice' ? 'choice' : 'number',
+              prompt: s.prompt || '',
+              options: Array.isArray(s.options) && s.options.length ? s.options.slice(0, 4) : ['', '', ''],
+              correct: Number(s.correct) || 0,
+              answer: s.answer !== undefined ? String(s.answer) : '',
+              foundationId: s.foundationId || 'mod-dao-ham'
+            }));
+          }
+          showToast('AI đã soạn nháp xong! Bạn hãy xem, sửa lại theo ý mình rồi bấm Lưu.');
+        } catch (err) {
+          showToast('Lỗi AI soạn nháp: ' + (err.message || 'thử lại sau vài giây'));
+        } finally {
+          state.remEditor.aiLoading = false;
+          render();
+        }
+      }
+
+      async function saveCustomRemedialToCloud(topicObj) {
+        if (!fbReady || !fbDb) return;
+        try {
+          await setDoc(doc(fbDb, 'remedialTopics', topicObj.id), Object.assign({}, topicObj, { updatedAt: serverTimestamp() }), { merge: true });
+          showToast('Đã lưu chuyên đề lấy gốc vào Thư viện!');
+        } catch (err) {
+          showToast('Lỗi lưu chuyên đề (hãy cập nhật Firestore Rules v15)');
+        }
+      }
+
       async function saveClassToCloud(clsObj) {
         if (!fbReady || !fbDb) return;
         try { await setDoc(doc(fbDb, 'classes', clsObj.id), Object.assign({}, clsObj, { updatedAt: serverTimestamp() }), { merge: true }); }
@@ -511,6 +781,14 @@
 
       function startCloudListeners() {
         if (!fbReady || !fbDb) return;
+        if (!unsubRemedial) {
+          unsubRemedial = onSnapshot(collection(fbDb, 'remedialTopics'), (snap) => {
+            const arr = [];
+            snap.forEach(d => arr.push(Object.assign({ id: d.id }, d.data())));
+            state.customRemedialTopics = arr;
+            render();
+          }, () => {});
+        }
         if (!unsubClasses) {
           unsubClasses = onSnapshot(collection(fbDb, 'classes'), (snap) => {
             const merged = [...DEFAULT_CLASSES];
@@ -935,20 +1213,21 @@
       function renderStudentRemedial() {
         const st = state.student, allDone = st.missedSkills.every(s => st.remedialDone.includes(s));
         if (state.activeRemedialSkill && state.activeProblem) {
-          const sk = state.activeRemedialSkill, lesson = REMEDIAL_LESSONS[sk], prob = state.activeProblem, step = prob.steps[state.currentStepIndex];
+          const sk = state.activeRemedialSkill, lesson = getRemedialLessonById(sk), prob = state.activeProblem, step = prob.steps[state.currentStepIndex];
           const nextSkill = st.missedSkills.find(s => s !== sk && !st.remedialDone.includes(s)) || null;
           if (state.activeFoundationId && state.foundationQuestion) {
             const mod = FOUNDATION_MODULES[state.activeFoundationId], fq = state.foundationQuestion;
             return `<div class="max-w-lg mx-auto"><div class="p-4 sm:p-5 rounded-2xl bg-amber-50 border-2 border-amber-400 space-y-4"><div><span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-amber-200 text-amber-900">Học lại nguyên chuyên đề nền tảng</span><h2 class="text-base font-extrabold text-amber-950 mt-1">${escapeHtml(mod.title)}</h2></div><div class="bg-white rounded-xl border border-amber-200 p-3 grid grid-cols-2 gap-2">${mod.formulas.map(f => `<div class="p-2 rounded-lg bg-amber-50/70"><div class="text-[10px] text-slate-500">${escapeHtml(f.label)}</div><div class="text-xs font-extrabold text-indigo-800">${escapeHtml(f.expr)}</div></div>`).join('')}</div><div class="bg-white rounded-xl border border-amber-200 p-4 space-y-3"><div class="text-xs font-bold text-indigo-700">${escapeHtml(fq.levelTitle)} (${state.foundationLevel + 1}/3)</div><p class="text-sm font-bold">${escapeHtml(fq.prompt)}</p>${fq.type === 'number' ? `<form id="foundationNumberForm" class="flex gap-2"><input type="text" id="foundationNumberInput" placeholder="${escapeHtml(fq.placeholder)}" class="flex-1 px-3 py-2.5 rounded-xl border border-amber-300 text-sm font-bold" /><button type="submit" class="px-4 py-2.5 rounded-xl bg-amber-600 text-white text-xs font-bold">Kiểm tra</button></form>` : `<div class="space-y-2">${fq.options.map((o, i) => `<button type="button" data-foundation-choice="${i}" class="tap-card w-full text-left px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-amber-50 text-xs sm:text-sm font-semibold">${['A','B','C','D'][i]}. ${escapeHtml(o)}</button>`).join('')}</div>`}${state.foundationFeedback ? `<div class="p-2.5 rounded-lg text-xs font-semibold ${state.foundationFeedback.ok ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${escapeHtml(state.foundationFeedback.text)}</div>` : ''}</div></div></div>`;
           }
-          return `<div class="max-w-lg mx-auto space-y-4"><div class="flex justify-between"><button type="button" id="backRemedialListBtn" class="inline-flex items-center gap-1 text-xs font-semibold text-slate-600"><i data-lucide="arrow-left" class="w-4 h-4"></i><span>Danh sách lấy gốc</span></button><span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">Đề #${state.problemVersionCount}</span></div><div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3"><h2 class="text-base font-extrabold">${escapeHtml(lesson.title)}</h2>${renderMindmapSvg(lesson)}</div>${state.lessonFinished ? `<div class="bg-white rounded-2xl border border-emerald-200 p-5 text-center space-y-3"><h3 class="text-base font-extrabold text-emerald-700">Hoàn thành lấy gốc!</h3>${nextSkill ? `<button type="button" data-open-remedial="${nextSkill}" class="tap-card w-full py-3 rounded-xl bg-indigo-600 text-white text-sm font-bold">Bài lấy gốc tiếp theo →</button>` : '<button type="button" id="backStudentHomeBtn" class="tap-card w-full py-3 rounded-xl bg-emerald-600 text-white text-sm font-bold">Đã xong hết! Về làm lại đề →</button>'}<button type="button" id="practiceAgainBtn" class="tap-card w-full py-2.5 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold">Rèn luyện lại (Đổi số mới)</button></div>` : `<div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3"><div class="text-xs font-extrabold text-indigo-700">${escapeHtml(prob.problemTitle)}</div><div class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 inline-block">${escapeHtml(step.label)}</div><p class="text-sm font-bold">${escapeHtml(step.prompt)}</p>${step.type === 'number' ? `<form id="stepNumberForm" class="flex gap-2"><input type="text" id="stepNumberInput" placeholder="${escapeHtml(step.placeholder)}" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" /><button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Xác nhận</button></form>` : `<div class="space-y-2">${step.options.map((opt, idx) => `<button type="button" data-step-choice="${idx}" class="tap-card w-full text-left px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-indigo-50 text-sm font-medium">${['A','B','C','D'][idx]}. ${escapeHtml(opt)}</button>`).join('')}</div>`}${state.stepFeedback ? `<div class="p-3 rounded-xl text-xs font-semibold ${state.stepFeedback.ok ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${escapeHtml(state.stepFeedback.text)}</div>` : ''}</div>`}</div>`;
+          return `<div class="max-w-lg mx-auto space-y-4"><div class="flex justify-between"><button type="button" id="backRemedialListBtn" class="inline-flex items-center gap-1 text-xs font-semibold text-slate-600"><i data-lucide="arrow-left" class="w-4 h-4"></i><span>Danh sách lấy gốc</span></button><span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">Đề #${state.problemVersionCount}</span></div><div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3"><h2 class="text-base font-extrabold">${escapeHtml(lesson.title)}</h2>${toYoutubeEmbedUrl(lesson.videoUrl) ? `<div class="aspect-video w-full rounded-xl overflow-hidden border border-slate-200 bg-black"><iframe src="${toYoutubeEmbedUrl(lesson.videoUrl)}" class="w-full h-full" allowfullscreen title="Video bài giảng"></iframe></div>` : (lesson.videoUrl ? `<a href="${escapeHtml(lesson.videoUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 underline">▶ Mở video bài giảng của Giáo viên</a>` : '')}${renderMindmapSvg(lesson)}</div>${state.lessonFinished ? `<div class="bg-white rounded-2xl border border-emerald-200 p-5 text-center space-y-3"><h3 class="text-base font-extrabold text-emerald-700">Hoàn thành lấy gốc!</h3>${nextSkill ? `<button type="button" data-open-remedial="${nextSkill}" class="tap-card w-full py-3 rounded-xl bg-indigo-600 text-white text-sm font-bold">Bài lấy gốc tiếp theo →</button>` : '<button type="button" id="backStudentHomeBtn" class="tap-card w-full py-3 rounded-xl bg-emerald-600 text-white text-sm font-bold">Đã xong hết! Về làm lại đề →</button>'}<button type="button" id="practiceAgainBtn" class="tap-card w-full py-2.5 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold">Rèn luyện lại (Đổi số mới)</button></div>` : `<div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3"><div class="text-xs font-extrabold text-indigo-700">${escapeHtml(prob.problemTitle)}</div><div class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 inline-block">${escapeHtml(step.label)}</div><p class="text-sm font-bold">${escapeHtml(step.prompt)}</p>${step.type === 'number' ? `<form id="stepNumberForm" class="flex gap-2"><input type="text" id="stepNumberInput" placeholder="${escapeHtml(step.placeholder)}" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" /><button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Xác nhận</button></form>` : `<div class="space-y-2">${step.options.map((opt, idx) => `<button type="button" data-step-choice="${idx}" class="tap-card w-full text-left px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-indigo-50 text-sm font-medium">${['A','B','C','D'][idx]}. ${escapeHtml(opt)}</button>`).join('')}</div>`}${state.stepFeedback ? `<div class="p-3 rounded-xl text-xs font-semibold ${state.stepFeedback.ok ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${escapeHtml(state.stepFeedback.text)}</div>` : ''}</div>`}</div>`;
         }
-        return `<div class="max-w-lg mx-auto space-y-4"><button type="button" id="backStudentHomeBtn" class="inline-flex items-center gap-1 text-xs font-semibold text-slate-600"><i data-lucide="arrow-left" class="w-4 h-4"></i><span>Trang chủ</span></button><div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3"><h1 class="text-lg font-extrabold">Lộ trình lấy lại gốc (${st.remedialDone.length}/${st.missedSkills.length})</h1>${st.missedSkills.map(sk => { const l = REMEDIAL_LESSONS[sk] || REMEDIAL_LESSONS['don-dieu'], done = st.remedialDone.includes(sk); return `<button type="button" data-open-remedial="${sk}" class="tap-card w-full text-left p-4 rounded-xl border ${done ? 'border-emerald-200 bg-emerald-50/50' : 'border-slate-200'} flex justify-between gap-2"><span class="text-sm font-bold">${escapeHtml(l.title)}</span><span class="text-xs font-bold px-2.5 py-1 rounded-lg ${done ? 'bg-emerald-600 text-white' : 'bg-indigo-50 text-indigo-700'}">${done ? 'Xong' : 'Học ngay'}</span></button>`; }).join('')}${allDone ? '<button type="button" id="backStudentHomeBtn2" class="tap-card w-full py-3 rounded-xl bg-emerald-600 text-white text-sm font-bold">Quay về làm lại đề ngay!</button>' : ''}</div></div>`;
+        return `<div class="max-w-lg mx-auto space-y-4"><button type="button" id="backStudentHomeBtn" class="inline-flex items-center gap-1 text-xs font-semibold text-slate-600"><i data-lucide="arrow-left" class="w-4 h-4"></i><span>Trang chủ</span></button><div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3"><h1 class="text-lg font-extrabold">Lộ trình lấy lại gốc (${st.remedialDone.length}/${st.missedSkills.length})</h1>${st.missedSkills.map(sk => { const l = getRemedialLessonById(sk), done = st.remedialDone.includes(sk), wNums = (state.wrongMapBySkill && state.wrongMapBySkill[sk]) || []; return `<button type="button" data-open-remedial="${sk}" class="tap-card w-full text-left p-4 rounded-xl border ${done ? 'border-emerald-200 bg-emerald-50/50' : 'border-slate-200'} flex justify-between items-center gap-2"><div><div class="text-sm font-bold">${escapeHtml(l.title)}</div>${wNums.length ? `<div class="text-[11px] font-semibold text-rose-600 mt-0.5">Bắt buộc do bạn làm sai: Câu ${wNums.join(', Câu ')}</div>` : ''}</div><span class="text-xs font-bold px-2.5 py-1 rounded-lg ${done ? 'bg-emerald-600 text-white' : 'bg-indigo-50 text-indigo-700'}">${done ? 'Xong' : 'Học ngay'}</span></button>`; }).join('')}${allDone ? '<button type="button" id="backStudentHomeBtn2" class="tap-card w-full py-3 rounded-xl bg-emerald-600 text-white text-sm font-bold">Quay về làm lại đề ngay!</button>' : ''}</div></div>`;
       }
 
       function renderTeacherDashboard() {
         const tabs = [
           { id: 'assign', label: 'Quét PDF & Giao đề', icon: 'sparkles' },
+          { id: 'library', label: 'Thư viện Lấy gốc', icon: 'git-branch' },
           { id: 'monitor', label: 'Theo dõi học sinh', icon: 'users' },
           { id: 'classes', label: 'Quản lý lớp học', icon: 'school' }
         ];
@@ -1016,6 +1295,13 @@
                       ${q.qType === 'mcq' ? `<div class="text-slate-600">${(q.options||[]).map((o, oi) => `<span class="${oi === q.correct ? 'font-bold text-emerald-700' : ''}">${['A','B','C','D'][oi]}. ${escapeHtml(o)}</span>`).join(' &nbsp;|&nbsp; ')}</div>` : ''}
                       ${q.qType === 'tf' ? `<div class="text-slate-600 space-y-0.5">${(q.statements||[]).map(s => `<div>${escapeHtml(s.text)} — <strong class="${s.answer ? 'text-emerald-700' : 'text-rose-600'}">${s.answer ? 'Đúng' : 'Sai'}</strong></div>`).join('')}</div>` : ''}
                       ${q.qType === 'short' ? `<div class="text-slate-600">Đáp số: <strong>${escapeHtml(q.answer)}</strong></div>` : ''}
+                      <div class="pt-1.5 flex flex-wrap items-center gap-2 bg-white p-2 rounded-lg border border-indigo-100">
+                        <span class="text-[11px] font-bold text-indigo-700 shrink-0">🎯 Chuyên đề lấy gốc:</span>
+                        <select data-q-skill="${idx}" class="flex-1 min-w-[180px] text-[11px] font-semibold text-slate-800 bg-indigo-50/60 border border-indigo-200 rounded-lg px-2 py-1 focus:outline-none">
+                          <option value="" ${!q.skillId ? 'selected' : ''}>— Không gắn bài lấy gốc —</option>
+                          ${getAllRemedialTopics().map(t => `<option value="${t.id}" ${q.skillId === t.id ? 'selected' : ''}>${escapeHtml(t.title)} (${escapeHtml(t.chapter)})</option>`).join('')}
+                        </select>
+                      </div>
                       <div class="pt-1 flex flex-wrap gap-3">
                         ${state.ocrPageCanvases.length > 0 ? `<button type="button" data-open-crop="${idx}" class="font-bold text-amber-700 hover:underline">✂️ Chỉnh khung cắt hình</button>` : ''}
                         <button type="button" data-attach-fig="${idx}" class="font-bold text-indigo-600 hover:underline">+ Gắn ảnh khác</button>
@@ -1032,6 +1318,115 @@
                   const cls = getClassById(a.classId);
                   return `<div class="p-3.5 rounded-xl border border-slate-200 text-xs space-y-1"><div class="flex justify-between gap-2"><div class="font-bold text-slate-900">${escapeHtml(a.title)}</div>${a.id !== SAMPLE_ASSIGNMENT.id ? `<button type="button" data-del-assignment="${a.id}" class="text-rose-500 hover:underline shrink-0">Xóa</button>` : ''}</div><div class="text-slate-500">${escapeHtml(cls ? cls.name : a.classId)} • ${(a.questions||[]).length} câu</div></div>`;
                 }).join('')}
+              </div>
+            </div>
+          `;
+        } else if (state.teacherTab === 'library') {
+          const allTopics = getAllRemedialTopics();
+          const ed = state.remEditor;
+          tabBody = `
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <h2 class="text-base font-extrabold text-slate-900">Thư viện Lấy gốc (${allTopics.length})</h2>
+                    <p class="text-[11px] text-slate-500">Bấm <strong>Chỉnh sửa</strong> để tự thay video, sơ đồ tư duy và từng bước giải.</p>
+                  </div>
+                  <button type="button" id="newRemTopicBtn" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold shrink-0">+ Tạo mới</button>
+                </div>
+                <div class="space-y-2 max-h-[68vh] overflow-y-auto pr-1">
+                  ${allTopics.map(t => `
+                    <div class="p-3 rounded-xl border ${ed.id === t.id ? 'border-indigo-500 bg-indigo-50/40' : 'border-slate-200 bg-slate-50/60'} space-y-1">
+                      <div class="flex items-start justify-between gap-2">
+                        <span class="text-xs font-bold text-slate-900 leading-snug">${escapeHtml(t.title)}</span>
+                        <button type="button" data-edit-rem-topic="${t.id}" class="text-[11px] font-bold text-indigo-700 hover:underline shrink-0">✏️ Chỉnh sửa</button>
+                      </div>
+                      <div class="text-[11px] text-slate-500 flex items-center gap-2">
+                        <span>${escapeHtml(t.chapter)}</span>
+                        ${t.isCustomized ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">GV đã tùy chỉnh</span>' : ''}
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- Full Teacher Authoring Studio + AI Draft Assist -->
+              <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-sm sm:text-base font-extrabold text-slate-900">${ed.id ? 'Chỉnh sửa chuyên đề lấy gốc' : 'Soạn chuyên đề lấy gốc mới'}</h3>
+                  <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">GV toàn quyền quyết định</span>
+                </div>
+
+                <!-- Optional AI Assist Box -->
+                <div class="p-3.5 rounded-xl bg-indigo-50/80 border border-indigo-200 space-y-2">
+                  <div class="font-extrabold text-indigo-900">✨ Trợ lý AI hỗ trợ soạn nháp theo ý GV (tùy chọn)</div>
+                  <div class="flex gap-2">
+                    <input type="text" id="remAiPromptInput" value="${escapeHtml(ed.aiPrompt)}" placeholder="VD: Soạn lấy gốc Tích phân cơ bản 3 bước cho HS trung bình yếu..." class="flex-1 px-3 py-2 rounded-xl border border-indigo-200 bg-white text-xs" />
+                    <button type="button" id="aiDraftRemBtn" ${ed.aiLoading ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold shrink-0">
+                      ${ed.aiLoading ? 'Đang soạn...' : '✨ AI soạn nháp'}
+                    </button>
+                  </div>
+                </div>
+
+                <form id="saveFullRemTopicForm" class="space-y-3.5">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div><label class="block font-bold text-slate-700 mb-1">Tên chuyên đề *</label><input type="text" id="edRemTitle" required value="${escapeHtml(ed.title)}" placeholder="Lấy gốc: ..." class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold" /></div>
+                    <div><label class="block font-bold text-slate-700 mb-1">Chương *</label><input type="text" id="edRemChapter" required value="${escapeHtml(ed.chapter)}" placeholder="Chương 4. Nguyên hàm..." class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div><label class="block font-bold text-slate-700 mb-1">Từ khóa giữa Sơ đồ tư duy</label><input type="text" id="edRemCenter" value="${escapeHtml(ed.mindmapCenter)}" placeholder="VD: Tích phân" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold" /></div>
+                    <div><label class="block font-bold text-slate-700 mb-1">Link Video giảng của GV (YouTube)</label><input type="url" id="edRemVideo" value="${escapeHtml(ed.videoUrl)}" placeholder="https://youtube.com/watch?v=..." class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+                  </div>
+
+                  <!-- 3 Mindmap Branches -->
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                    <div class="font-extrabold text-slate-800">Sơ đồ tư duy (3 nhánh cốt lõi)</div>
+                    ${ed.nodes.map((n, i) => `
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input type="text" data-ed-node-title="${i}" value="${escapeHtml(n.title)}" placeholder="Nhánh ${i + 1} (VD: B${i + 1}. Công thức)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold" />
+                        <input type="text" data-ed-node-detail="${i}" value="${escapeHtml(n.detail)}" placeholder="Nội dung ngắn gọn..." class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white" />
+                      </div>
+                    `).join('')}
+                  </div>
+
+                  <!-- 3 Guided Steps -->
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                    <div class="font-extrabold text-slate-800">Bài toán rèn luyện theo từng bước (hỗ trợ LaTeX $...$)</div>
+                    <input type="text" id="edRemProbTitle" value="${escapeHtml(ed.problemTitle)}" placeholder="Đề bài toán dẫn dắt (VD: Tính tích phân $I = \int_0^2 2x\,dx$)" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-semibold" />
+                    ${ed.steps.map((s, i) => `
+                      <div class="p-2.5 rounded-lg bg-white border border-slate-200 space-y-1.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                          <input type="text" data-ed-step-label="${i}" value="${escapeHtml(s.label)}" placeholder="Tên Bước ${i + 1}" class="font-bold text-indigo-700 border-b border-indigo-200 focus:outline-none flex-1" />
+                          <select data-ed-step-type="${i}" class="px-2 py-1 rounded border border-slate-300 bg-slate-50 font-semibold">
+                            <option value="number" ${s.type !== 'choice' ? 'selected' : ''}>Nhập đáp số</option>
+                            <option value="choice" ${s.type === 'choice' ? 'selected' : ''}>Trắc nghiệm</option>
+                          </select>
+                        </div>
+                        <input type="text" data-ed-step-prompt="${i}" value="${escapeHtml(s.prompt)}" placeholder="Câu hỏi của Bước ${i + 1}..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300" />
+                        ${s.type === 'choice' ? `
+                          <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+                            ${[0,1,2].map(oi => `<input type="text" data-ed-step-opt="${i}" data-oi="${oi}" value="${escapeHtml((s.options||[])[oi] || '')}" placeholder="Phương án ${['A','B','C'][oi]}" class="px-2 py-1 rounded border border-slate-300" />`).join('')}
+                          </div>
+                          <div class="flex items-center gap-2">
+                            <span class="font-semibold text-slate-600">Đáp án đúng:</span>
+                            <select data-ed-step-correct="${i}" class="px-2 py-1 rounded border border-slate-300 font-bold text-emerald-700">
+                              <option value="0" ${s.correct === 0 ? 'selected' : ''}>A</option>
+                              <option value="1" ${s.correct === 1 ? 'selected' : ''}>B</option>
+                              <option value="2" ${s.correct === 2 ? 'selected' : ''}>C</option>
+                            </select>
+                          </div>
+                        ` : `
+                          <input type="text" data-ed-step-ans="${i}" value="${escapeHtml(s.answer)}" placeholder="Đáp số đúng của Bước ${i + 1} (VD: 2)" class="w-full px-2.5 py-1.5 rounded-lg border border-emerald-300 font-bold text-emerald-800" />
+                        `}
+                      </div>
+                    `).join('')}
+                  </div>
+
+                  <button type="submit" class="tap-card w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-xs">
+                    Lưu chuyên đề lấy gốc này vào Thư viện
+                  </button>
+                </form>
               </div>
             </div>
           `;
@@ -1088,26 +1483,35 @@
         const missedSet = new Set(), breakdown = [];
         const tfScale = [0, 0.1, 0.25, 0.5, 1.0];
 
-        asg.questions.forEach((q) => {
+        const wrongMap = {};
+        const recordWrong = (skillId, qNum) => {
+          if (!skillId) return;
+          missedSet.add(skillId);
+          if (!wrongMap[skillId]) wrongMap[skillId] = [];
+          wrongMap[skillId].push(qNum);
+        };
+        asg.questions.forEach((q, qIdx) => {
+          const qNum = qIdx + 1;
           if (q.qType === 'mcq') {
             maxPts += 0.25; const ok = state.quizAnswers[q.id] === q.correct;
-            if (ok) earnedPts += 0.25; else missedSet.add(q.skillId || 'don-dieu');
+            if (ok) earnedPts += 0.25; else recordWrong(q.skillId || 'don-dieu', qNum);
             breakdown.push({ earned: ok ? 0.25 : 0, max: 0.25, full: ok, explain: q.explain || `Đáp án đúng: ${['A','B','C','D'][q.correct]}` });
           } else if (q.qType === 'tf') {
             maxPts += 1.0; const ansObj = state.quizAnswers[q.id] || {};
             let r = 0; (q.statements || []).forEach((s, si) => { if (ansObj[si] === s.answer) r++; });
             const pts = tfScale[r] || 0; earnedPts += pts;
-            if (r < (q.statements || []).length) missedSet.add(q.skillId || 'gtln-gtnn');
+            if (r < (q.statements || []).length) recordWrong(q.skillId || 'gtln-gtnn', qNum);
             breakdown.push({ earned: pts, max: 1.0, full: r === 4, explain: `${r}/4 ý đúng. ${q.explain || ''}` });
           } else {
             maxPts += 0.5;
             const u = String(state.quizAnswers[q.id] || '').trim().replace(',', '.');
             const e = String(q.answer || '').trim().replace(',', '.');
             const ok = u !== '' && u.toLowerCase() === e.toLowerCase();
-            if (ok) earnedPts += 0.5; else missedSet.add(q.skillId || 'tcd');
+            if (ok) earnedPts += 0.5; else recordWrong(q.skillId || 'tcd', qNum);
             breakdown.push({ earned: ok ? 0.5 : 0, max: 0.5, full: ok, explain: `Đáp số đúng: ${q.answer}. ${q.explain || ''}` });
           }
         });
+        state.wrongMapBySkill = wrongMap;
 
         const pct = maxPts > 0 ? Math.round((earnedPts / maxPts) * 100) : 0;
         const ten = maxPts > 0 ? Number(((earnedPts / maxPts) * 10).toFixed(2)) : 0;
@@ -1130,7 +1534,7 @@
       }
 
       function handleStepAnswer(isCorrect, step) {
-        const sk = state.activeRemedialSkill, lesson = REMEDIAL_LESSONS[sk];
+        const sk = state.activeRemedialSkill, lesson = getRemedialLessonById(sk);
         if (isCorrect) {
           if (state.currentStepIndex + 1 < state.activeProblem.steps.length) { state.currentStepIndex += 1; state.stepFeedback = null; }
           else { state.lessonFinished = true; if (!state.student.remedialDone.includes(sk)) state.student.remedialDone.push(sk); syncStudentToCloud(); }
@@ -1155,7 +1559,7 @@
           if (state.foundationLevel + 1 < 3) { state.foundationLevel += 1; state.foundationQuestion = mod.generateQuestion(state.foundationLevel, null); state.foundationFeedback = { ok: true, text: 'Chính xác! Chuyển mức tiếp theo.' }; }
           else {
             if (!state.student.foundationModulesDone.includes(mod.title)) { state.student.foundationModulesDone.push(mod.title); syncStudentToCloud(); }
-            const l = REMEDIAL_LESSONS[state.activeRemedialSkill];
+            const l = getRemedialLessonById(state.activeRemedialSkill);
             state.activeFoundationId = null; state.foundationQuestion = null; state.activeProblem = l.generateProblem(state.activeProblem.seed);
             state.problemVersionCount += 1; state.currentStepIndex = 0;
             state.stepFeedback = { ok: true, text: `Đã xong "${mod.title}"! Áp dụng vào bài mới khác số.` };
@@ -1263,6 +1667,23 @@
           render(); return;
         }
 
+        if (e.target.closest('#newRemTopicBtn')) {
+          state.remEditor = {
+            id: '', title: '', chapter: '', mindmapCenter: '', videoUrl: '',
+            nodes: [{ title: 'B1. ', detail: '' }, { title: 'B2. ', detail: '' }, { title: 'B3. ', detail: '' }],
+            problemTitle: '',
+            steps: [
+              { label: 'Bước 1', type: 'number', prompt: '', options: ['', '', ''], correct: 0, answer: '', foundationId: 'mod-dao-ham' },
+              { label: 'Bước 2', type: 'number', prompt: '', options: ['', '', ''], correct: 0, answer: '', foundationId: 'mod-phuong-trinh' },
+              { label: 'Bước 3', type: 'number', prompt: '', options: ['', '', ''], correct: 0, answer: '', foundationId: 'mod-xet-dau' }
+            ],
+            aiPrompt: '', aiLoading: false
+          };
+          render(); return;
+        }
+        const editRemBtn = e.target.closest('[data-edit-rem-topic]');
+        if (editRemBtn) { loadTopicIntoEditor(editRemBtn.getAttribute('data-edit-rem-topic')); render(); return; }
+        if (e.target.closest('#aiDraftRemBtn')) { requestAiDraftRemedial(); return; }
         const tTab = e.target.closest('[data-teacher-tab]');
         if (tTab) { state.teacherTab = tTab.getAttribute('data-teacher-tab'); render(); return; }
         const copyBtn = e.target.closest('[data-copy-code]');
@@ -1303,13 +1724,13 @@
         if (e.target.closest('#goRemedialBtn')) { state.studentView = 'remedial'; state.activeRemedialSkill = null; render(); return; }
         const openRem = e.target.closest('[data-open-remedial]');
         if (openRem) {
-          const sk = openRem.getAttribute('data-open-remedial'), l = REMEDIAL_LESSONS[sk] || REMEDIAL_LESSONS['don-dieu'];
+          const sk = openRem.getAttribute('data-open-remedial'), l = getRemedialLessonById(sk);
           state.activeRemedialSkill = sk; state.activeProblem = l.generateProblem(null); state.problemVersionCount = 1;
           state.currentStepIndex = 0; state.lessonFinished = false; state.stepFeedback = null; state.activeFoundationId = null;
           render(); return;
         }
         if (e.target.closest('#practiceAgainBtn') && state.activeRemedialSkill) {
-          const l = REMEDIAL_LESSONS[state.activeRemedialSkill];
+          const l = getRemedialLessonById(state.activeRemedialSkill);
           state.activeProblem = l.generateProblem(state.activeProblem.seed); state.problemVersionCount += 1; state.currentStepIndex = 0; state.lessonFinished = false;
           render(); return;
         }
@@ -1369,12 +1790,30 @@
       document.addEventListener('input', (e) => {
         if (e.target.hasAttribute('data-short-input')) state.quizAnswers[e.target.getAttribute('data-short-input')] = e.target.value;
         else if (e.target.id === 'draftTitleInput') state.draftTitle = e.target.value;
+        else if (e.target.id === 'edRemTitle') state.remEditor.title = e.target.value;
+        else if (e.target.id === 'edRemChapter') state.remEditor.chapter = e.target.value;
+        else if (e.target.id === 'edRemCenter') state.remEditor.mindmapCenter = e.target.value;
+        else if (e.target.id === 'edRemVideo') state.remEditor.videoUrl = e.target.value;
+        else if (e.target.id === 'edRemProbTitle') state.remEditor.problemTitle = e.target.value;
+        else if (e.target.id === 'remAiPromptInput') state.remEditor.aiPrompt = e.target.value;
+        else if (e.target.hasAttribute('data-ed-node-title')) state.remEditor.nodes[Number(e.target.getAttribute('data-ed-node-title'))].title = e.target.value;
+        else if (e.target.hasAttribute('data-ed-node-detail')) state.remEditor.nodes[Number(e.target.getAttribute('data-ed-node-detail'))].detail = e.target.value;
+        else if (e.target.hasAttribute('data-ed-step-label')) state.remEditor.steps[Number(e.target.getAttribute('data-ed-step-label'))].label = e.target.value;
+        else if (e.target.hasAttribute('data-ed-step-prompt')) state.remEditor.steps[Number(e.target.getAttribute('data-ed-step-prompt'))].prompt = e.target.value;
+        else if (e.target.hasAttribute('data-ed-step-ans')) state.remEditor.steps[Number(e.target.getAttribute('data-ed-step-ans'))].answer = e.target.value;
+        else if (e.target.hasAttribute('data-ed-step-opt')) {
+          const si = Number(e.target.getAttribute('data-ed-step-opt')), oi = Number(e.target.getAttribute('data-oi'));
+          state.remEditor.steps[si].options[oi] = e.target.value;
+        }
       });
 
       document.addEventListener('change', (e) => {
         if (e.target.id === 'teacherClassFilterSelect') { state.teacherClassFilter = e.target.value; render(); }
         else if (e.target.id === 'draftClassSelect') state.draftClassId = e.target.value;
         else if (e.target.id === 'draftTargetSelect') state.draftTarget = Number(e.target.value);
+        else if (e.target.hasAttribute('data-q-skill')) { const qi = Number(e.target.getAttribute('data-q-skill')); if (state.draftQuestions[qi]) state.draftQuestions[qi].skillId = e.target.value; }
+        else if (e.target.hasAttribute('data-ed-step-type')) { state.remEditor.steps[Number(e.target.getAttribute('data-ed-step-type'))].type = e.target.value; render(); }
+        else if (e.target.hasAttribute('data-ed-step-correct')) { state.remEditor.steps[Number(e.target.getAttribute('data-ed-step-correct'))].correct = Number(e.target.value); }
         else if (e.target.id === 'examFileInput') { runServerOcrFiles(e.target.files); e.target.value = ''; }
         else if (e.target.id === 'attachFigureInput') {
           const f = e.target.files?.[0];
@@ -1402,6 +1841,58 @@
           if (!found) { showToast('Không tìm thấy mã lớp "' + code + '"'); return; }
           state.student.classId = found.id; state.student.className = found.name; state.student.grade = found.grade; state.studentView = 'home';
           syncStudentToCloud(); render(); showToast('Đã vào ' + found.name);
+        } else if (e.target.id === 'saveFullRemTopicForm') {
+          e.preventDefault();
+          const ed = state.remEditor;
+          if (!ed.title.trim()) return;
+          const id = ed.id || ('custom-rem-' + Date.now());
+          const cleanSteps = ed.steps.filter(s => s.prompt && s.prompt.trim()).map(s => ({
+            label: s.label || 'Bước giải',
+            type: s.type === 'choice' ? 'choice' : 'number',
+            prompt: s.prompt.trim(),
+            options: s.type === 'choice' ? (s.options || []).filter(Boolean) : [],
+            correct: Number(s.correct) || 0,
+            answer: String(s.answer || '').trim(),
+            foundationId: s.foundationId || 'mod-dao-ham'
+          }));
+          saveCustomRemedialToCloud({
+            id,
+            title: ed.title.trim(),
+            chapter: ed.chapter.trim() || 'Chuyên đề GV soạn',
+            mindmapCenter: ed.mindmapCenter.trim() || 'Kiến thức gốc',
+            videoUrl: ed.videoUrl.trim(),
+            nodes: ed.nodes,
+            problemTitle: ed.problemTitle.trim() || ed.title.trim(),
+            steps: cleanSteps,
+            prereqs: ed.nodes.map(n => n.title).filter(Boolean)
+          });
+        } else if (e.target.id === 'createRemedialTopicForm') {
+          e.preventDefault();
+          const title = document.getElementById('remTopicTitle').value.trim();
+          const chapter = document.getElementById('remTopicChapter').value.trim();
+          const formula = document.getElementById('remTopicFormula').value.trim();
+          const practicePrompt = document.getElementById('remTopicPrompt').value.trim();
+          const practiceAnswer = document.getElementById('remTopicAnswer').value.trim();
+          const linkedFoundation = document.getElementById('remTopicFoundation').value;
+          if (!title || !practicePrompt) return;
+          const topic = {
+            id: 'custom-rem-' + Date.now(),
+            title,
+            shortTitle: title.slice(0, 14),
+            chapter,
+            formula,
+            summary: formula,
+            practicePrompt,
+            practiceAnswer,
+            linkedFoundation,
+            prereqs: [FOUNDATION_MODULES[linkedFoundation]?.title || 'Kiến thức nền tảng']
+          };
+          saveCustomRemedialToCloud(topic);
+          document.getElementById('remTopicTitle').value = '';
+          document.getElementById('remTopicChapter').value = '';
+          document.getElementById('remTopicFormula').value = '';
+          document.getElementById('remTopicPrompt').value = '';
+          document.getElementById('remTopicAnswer').value = '';
         } else if (e.target.id === 'createClassForm') {
           e.preventDefault();
           const grade = document.getElementById('newClassGrade').value, name = document.getElementById('newClassName').value.trim(), code = document.getElementById('newClassCode').value.trim().toUpperCase().replace(/\s+/g, '');

@@ -38,7 +38,7 @@ Trả về MẢNG JSON THUẦN đúng cấu trúc sau:
 [
   {
     "qType": "mcq" | "tf" | "short",
-    "skillId": "don-dieu" | "cuc-tri" | "gtln-gtnn" | "tcn" | "tcd",
+    "skillId": "don-dieu" | "cuc-tri" | "gtln-gtnn" | "tcn" | "tcd" | "oxyz-vecto" | "oxyz-mp" | "thong-ke" | "nguyen-ham" | "xac-suat",
     "prompt": "Nội dung câu hỏi. MỌI công thức toán PHẢI viết chuẩn LaTeX bọc trong $ ... $ (VD: $\\\\frac{2x-1}{x+1}$, $\\\\int_0^1 x^2\\\\,dx$, $\\\\sqrt{x^2+1}$, $\\\\overrightarrow{AB}$).",
     "options": ["$...$", "$...$", "$...$", "$...$"],
     "correct": 0,
