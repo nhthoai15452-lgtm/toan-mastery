@@ -531,7 +531,7 @@
             targetPercent: d.targetPercent,
             pageCount: d.pages.length,
             mcqKey: d.mcqKey.slice(0, d.mcqCount),
-            tfKey: d.tfKey.slice(0, d.tfCount),
+            tfKey: d.tfKey.slice(0, d.tfCount).map(row => row.map(v => v ? 'Đ' : 'S').join('')),
             shortKey: d.shortKey.slice(0, d.shortCount),
             remedialSkills: d.remedialSkills.length ? d.remedialSkills : ['don-dieu', 'cuc-tri'],
             createdBy: fbUser?.email || 'Giáo viên',
@@ -552,7 +552,7 @@
           d.loadingText = '';
           showToast('Đã giao đề PDF gốc & phiếu 3 phần cho lớp thành công!');
         } catch (err) {
-          showToast('Lỗi giao đề lên Firestore — hãy chắc chắn đã cập nhật Firestore Rules v7!');
+          showToast('Lỗi giao đề: ' + (err && err.message ? err.message : 'kiểm tra lại Firestore Rules'));
         } finally {
           d.publishing = false;
           render();
@@ -1465,7 +1465,8 @@
 
         // Part II: Official MOET progressive scoring (1->0.1, 2->0.25, 3->0.5, 4->1.0)
         const tfScale = [0, 0.1, 0.25, 0.5, 1.0];
-        tfKey.forEach((keyRow, i) => {
+        tfKey.forEach((rawRow, i) => {
+          const keyRow = Array.isArray(rawRow) ? rawRow : String(rawRow || 'ĐĐĐĐ').split('').map(ch => ch === 'Đ' || ch === 'D');
           maxPts += 1.0;
           const userRow = state.sheetAnswers.tf[i] || {};
           let right = 0;
