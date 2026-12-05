@@ -1,36 +1,22 @@
-// Vercel Serverless Function: /api/ocr
-// Reads process.env.GEMINI_API_KEY securely on the server with automatic multi-model fallback on 503/429!
-
+// Vercel Serverless Function: /api/ocr (Stable v14 engine + clean retry)
 export const config = {
-  api: {
-    bodyParser: {
-      sizeLimit: '10mb'
-    }
-  }
+  api: { bodyParser: { sizeLimit: '10mb' } }
 };
 
 const MODEL_CHAIN = [
   'gemini-2.5-flash',
-  'gemini-2.5-flash-lite'
+  'gemini-2.5-flash-lite',
+  'gemini-2.5-flash'
 ];
 
 export default async function handler(req, res) {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
-  }
-
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
   const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    return res.status(500).json({
-      error: 'Chưa cấu hình GEMINI_API_KEY trong Vercel Environment Variables.'
-    });
-  }
+  if (!apiKey) return res.status(500).json({ error: 'Chưa cấu hình GEMINI_API_KEY trong Vercel Environment Variables.' });
 
   try {
     const { imageBase64, mimeType, pageLabel } = req.body || {};
-    if (!imageBase64) {
-      return res.status(400).json({ error: 'Thiếu dữ liệu ảnh trang đề.' });
-    }
+    if (!imageBase64) return res.status(400).json({ error: 'Thiếu dữ liệu ảnh trang đề.' });
 
     const prompt = `Bạn là chuyên gia OCR đề thi Toán THPT Việt Nam (cấu trúc 3 phần THPTQG).
 Hãy đọc ảnh trang đề thi này (${pageLabel || 'Trang đề'}) và trích xuất TOÀN BỘ 100% các câu hỏi có trên trang (KHÔNG bỏ sót câu nào).
@@ -39,7 +25,7 @@ Trả về MẢNG JSON THUẦN đúng cấu trúc sau:
   {
     "qType": "mcq" | "tf" | "short",
     "skillId": "don-dieu" | "cuc-tri" | "gtln-gtnn" | "tcn" | "tcd" | "oxyz-vecto" | "oxyz-mp" | "thong-ke" | "nguyen-ham" | "xac-suat",
-    "prompt": "Nội dung câu hỏi. MỌI công thức toán PHẢI viết chuẩn LaTeX bọc trong $ ... $ (VD: $\\\\frac{2x-1}{x+1}$, $\\\\int_0^1 x^2\\\\,dx$, $\\\\sqrt{x^2+1}$, $\\\\overrightarrow{AB}$).",
+    "prompt": "Nội dung câu hỏi. MỌI công thức toán PHẢI viết chuẩn LaTeX bọc trong $ ... $ (VD: $\\frac{2x-1}{x+1}$, $\\int_0^1 x^2\\,dx$, $\\sqrt{x^2+1}$, $\\overrightarrow{AB}$).",
     "options": ["$...$", "$...$", "$...$", "$...$"],
     "correct": 0,
     "statements": [{"text": "a) ...", "answer": true}, {"text": "b) ...", "answer": false}, {"text": "c) ...", "answer": true}, {"text": "d) ...", "answer": false}],
@@ -56,7 +42,8 @@ QUY TẮC BẮT BUỘC:
 5. Nếu trang này chỉ là trang bìa hoặc bảng đáp án không chứa nội dung câu hỏi thì trả về [].`;
 
     let lastError = null;
-    for (const modelName of MODEL_CHAIN) {
+    for (let i = 0; i < MODEL_CHAIN.length; i++) {
+      const modelName = MODEL_CHAIN[i];
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
       const resp = await fetch(url, {
         method: 'POST',
@@ -91,12 +78,11 @@ QUY TẮC BẮT BUỘC:
       }
 
       lastError = data.error?.message || `HTTP ${resp.status}`;
-      // On high demand (503/429/500/404), automatically try next fallback model
-      if (![429, 500, 503, 404].includes(resp.status)) break;
-      await new Promise(r => setTimeout(r, 900));
+      if (![429, 500, 503].includes(resp.status)) break;
+      await new Promise(r => setTimeout(r, 1200));
     }
 
-    return res.status(502).json({ error: lastError || 'Máy chủ AI đang quá tải tạm thời, vui lòng thử lại sau vài giây.' });
+    return res.status(502).json({ error: lastError || 'Máy chủ AI tạm bận, thử lại sau vài giây.' });
   } catch (err) {
     return res.status(500).json({ error: err.message || 'Lỗi xử lý OCR trên máy chủ' });
   }
